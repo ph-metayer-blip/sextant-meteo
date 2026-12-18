@@ -6,7 +6,7 @@ on:
     - cron: '20 2,8,14,20 * * *'
   workflow_dispatch:
     inputs:
-      runs: { description: 'Runs récents essayés par modèle', default: '3' }
+      runs: { description: 'Runs récents essayés par modèle', default: '4' }
       precis: { description: 'Rattrapage : runs AAAAMMJJHH séparés par des virgules', default: '' }
 permissions: { contents: write }
 concurrency: { group: meteo, cancel-in-progress: false }
@@ -27,7 +27,7 @@ jobs:
             gh release view "$t" --json assets --jq '.assets[].name'; done > deja.txt || true
       - name: Téléchargement et découpage
         env: { ECMWF_S3: "${{ inputs.precis && '1' || '0' }}" }
-        run: python3 -u scripts/archiver.py sortie --deja deja.txt --runs "${{ inputs.runs || '3' }}" ${{ inputs.precis && format('--run {0}', inputs.precis) || '' }}
+        run: python3 -u scripts/archiver.py sortie --deja deja.txt --runs "${{ inputs.runs || '4' }}" ${{ inputs.precis && format('--run {0}', inputs.precis) || '' }}
       - name: Rangement dans les releases (une par jour de run)
         run: |
           for f in sortie/*.npz; do [ -e "$f" ] || continue

@@ -88,6 +88,18 @@ def ecmwf(run):
     return parallele(un, int(os.environ.get('PARALLELE_ECMWF', 4)))
 
 # ---------- ICON ----------
+# Le DWD a changé l'arborescence de son serveur (constaté le 18/12/2026, ICON manquant depuis le 03/12) :
+#   nouvelle : /weather/nwp/v1/m/icon/p/<VAR>/r/<AAAA-MM-JJTHH:00>/s/PT<HHH>H00M.grib2 (non compressé)
+#   ancienne : /weather/nwp/icon/grib/<HH>/<var>/icon_global_icosahedral_…_<AAAAMMJJHH>_<HHH>_<VAR>.grib2.bz2
+# On essaie la nouvelle, puis l'ancienne.
+def lire_dwd(VAR, run, e, var):
+    d, h = run.strftime('%Y%m%d'), run.strftime('%H')
+    try: return lire(f"https://opendata.dwd.de/weather/nwp/v1/m/icon/p/{VAR}/r/{run:%Y-%m-%dT%H}%3A00/s/PT{e:03d}H00M.grib2", essais=3)
+    except Exception as x:
+        nature = 'time-invariant' if var in ('clat', 'clon') else 'single-level'
+        suffixe = f'{d}{h}_{VAR}' if var in ('clat', 'clon') else f'{d}{h}_{e:03d}_{VAR}'
+        try: return bz2.decompress(lire(f"https://opendata.dwd.de/weather/nwp/icon/grib/{h}/{var}/icon_global_icosahedral_{nature}_{suffixe}.grib2.bz2", essais=2))
+        except Exception: raise x
 CACHE = os.environ.get('CACHE_ICON', os.path.expanduser('~/.cache/sextant_icon'))
 def icon_indices(run):
     """Indices des cellules ICON les plus proches de chaque point du couloir (grille R03B07, gardée en cache)."""
@@ -96,8 +108,7 @@ def icon_indices(run):
     from scipy.spatial import cKDTree
     d, h = run.strftime('%Y%m%d'), run.strftime('%H'); c = {}
     for var in ('clat', 'clon'):
-        u = f"https://opendata.dwd.de/weather/nwp/icon/grib/{h}/{var}/icon_global_icosahedral_time-invariant_{d}{h}_{var.upper()}.grib2.bz2"
-        g = eccodes.codes_new_from_message(bz2.decompress(lire(u))); c[var] = np.radians(eccodes.codes_get_values(g)); eccodes.codes_release(g)
+        g = eccodes.codes_new_from_message(lire_dwd(var.upper(), run, 0, var)); c[var] = np.radians(eccodes.codes_get_values(g)); eccodes.codes_release(g)
     xyz = lambda la, lo: np.stack([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)], -1)
     la, lo = np.meshgrid(np.radians(LATS), np.radians(LONS), indexing='ij')
     _, ix = cKDTree(xyz(c['clat'], c['clon'])).query(xyz(la, lo).reshape(-1, 3))
@@ -108,8 +119,7 @@ def icon(run):
     def un(e):
         r = {}
         for var in ('u_10m', 'v_10m'):
-            u = f"https://opendata.dwd.de/weather/nwp/icon/grib/{h}/{var}/icon_global_icosahedral_single-level_{d}{h}_{e:03d}_{var.upper()}.grib2.bz2"
-            g = eccodes.codes_new_from_message(bz2.decompress(lire(u))); r[var] = eccodes.codes_get_values(g)[ix]; eccodes.codes_release(g)
+            g = eccodes.codes_new_from_message(lire_dwd(var.upper(), run, e, var)); r[var] = eccodes.codes_get_values(g)[ix]; eccodes.codes_release(g)
         return r['u_10m'], r['v_10m']
     return parallele(un, 8)
 
