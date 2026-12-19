@@ -3,7 +3,7 @@
 name: Météo
 on:
   schedule:
-    - cron: '20 2,8,14,20 * * *'
+    - cron: '20 * * * *'   # toutes les heures : GitHub saute beaucoup de passages planifiés (1 à 2 sur 4 par jour en novembre–décembre) ; dépôt public, minutes non décomptées
   workflow_dispatch:
     inputs:
       runs: { description: 'Runs récents essayés par modèle', default: '4' }
