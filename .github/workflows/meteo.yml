@@ -38,6 +38,7 @@ jobs:
           cat sortie/bilan.txt >> "$GITHUB_STEP_SUMMARY"
       - name: Poids du mélange (3 derniers runs connus) et fichiers courants
         run: |
+          if ! ls sortie/*.npz >/dev/null 2>&1; then echo "Aucun nouveau run : poids et fichiers courants inchangés."; exit 0; fi
           mkdir -p recents
           for j in 0 1 2 3 4 5 6; do d=$(date -u -d "-$j day" +%Y%m%d)
             gh release download "meteo-$d" -p 'gfs_*.npz' -p 'ecmwf_*.npz' -p 'icon_*.npz' -D recents --skip-existing 2>/dev/null || true; done
