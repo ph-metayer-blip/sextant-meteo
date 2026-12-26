@@ -1,0 +1,117 @@
+{
+ "vent_du_jeu_jusqua_h": 15,
+ "reference": "heures après le run GFS utilisé par le jeu",
+ "calcule": "2026-12-26T06:05Z",
+ "methode": "poids sur les 3 derniers runs dont la vérité est connue",
+ "dernier_run_gfs": "2026-12-26T00:00:00Z",
+ "tranches": [
+  {
+   "de": 15,
+   "a": 21,
+   "poids": {
+    "gfs": 0.8,
+    "ecmwf": 0.1,
+    "icon": 0.1
+   },
+   "modeles": [
+    "gfs",
+    "ecmwf",
+    "icon"
+   ],
+   "erreur_melange": 2.28,
+   "erreurs": {
+    "gfs": 2.41,
+    "ecmwf": 4.38,
+    "icon": 4.56,
+    "moyenne": 3.04
+   },
+   "runs": [
+    "2026-12-25T06:00:00Z",
+    "2026-12-25T12:00:00Z",
+    "2026-12-25T18:00:00Z"
+   ],
+   "echeances": 3
+  },
+  {
+   "de": 21,
+   "a": 39,
+   "poids": {
+    "gfs": 0.7,
+    "ecmwf": 0.2,
+    "icon": 0.1
+   },
+   "modeles": [
+    "gfs",
+    "ecmwf",
+    "icon"
+   ],
+   "erreur_melange": 3.0,
+   "erreurs": {
+    "gfs": 3.27,
+    "ecmwf": 4.59,
+    "icon": 4.89,
+    "moyenne": 3.39
+   },
+   "runs": [
+    "2026-12-25T00:00:00Z",
+    "2026-12-25T06:00:00Z",
+    "2026-12-25T12:00:00Z"
+   ],
+   "echeances": 6
+  },
+  {
+   "de": 39,
+   "a": 72,
+   "poids": {
+    "gfs": 0.6,
+    "ecmwf": 0.2,
+    "icon": 0.2
+   },
+   "modeles": [
+    "gfs",
+    "ecmwf",
+    "icon"
+   ],
+   "erreur_melange": 3.62,
+   "erreurs": {
+    "gfs": 4.08,
+    "ecmwf": 5.04,
+    "icon": 5.1,
+    "moyenne": 3.78
+   },
+   "runs": [
+    "2026-12-24T06:00:00Z",
+    "2026-12-24T12:00:00Z",
+    "2026-12-24T18:00:00Z"
+   ],
+   "echeances": 6
+  },
+  {
+   "de": 72,
+   "a": 120,
+   "poids": {
+    "gfs": 0.4,
+    "ecmwf": 0.3,
+    "icon": 0.3
+   },
+   "modeles": [
+    "gfs",
+    "ecmwf",
+    "icon"
+   ],
+   "erreur_melange": 5.22,
+   "erreurs": {
+    "gfs": 6.76,
+    "ecmwf": 6.9,
+    "icon": 6.57,
+    "moyenne": 5.26
+   },
+   "runs": [
+    "2026-12-22T18:00:00Z",
+    "2026-12-23T00:00:00Z",
+    "2026-12-23T06:00:00Z"
+   ],
+   "echeances": 4
+  }
+ ]
+}
